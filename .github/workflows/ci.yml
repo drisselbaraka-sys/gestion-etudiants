@@ -82,14 +82,15 @@ jobs:
 
   deploy-k8s:
     name: Déploiement Kubernetes et smoke test
-    needs: image
+    needs: acceptance
+    if: github.ref == 'refs/heads/feature/kubernetes'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       packages: read
     env:
-      IMAGE: ${{ needs.image.outputs.image }}:sha-${{ github.sha }}
+      IMAGE: ghcr.io/drisselbaraka-sys/gestion-etudiants:1.0.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -126,6 +127,10 @@ jobs:
           kubectl -n etudiants rollout status statefulset/db --timeout=180s
           kubectl -n etudiants rollout status deployment/web --timeout=300s
           kubectl -n etudiants get all,pvc
+      - name: Exercice de panne volontaire de la readiness
+        run: |
+          kubectl -n etudiants patch deployment web --type=json -p='[{"op":"replace","path":"/spec/template/spec/containers/0/readinessProbe/httpGet/path","value":"/actuator/inexistant"}]'
+          kubectl -n etudiants rollout status deployment/web --timeout=90s
       - name: Smoke test Selenium
         run: |
           kubectl -n etudiants port-forward svc/web 8080:8080 > port-forward.log 2>&1 &
@@ -140,6 +145,13 @@ jobs:
           kubectl -n etudiants describe pods || true
           kubectl -n etudiants logs deployment/web --tail=100 || true
           cat port-forward.log || true
+      - name: Prouver le retour arrière dans le cluster temporaire
+        if: failure()
+        run: |
+          kubectl -n etudiants rollout history deployment/web
+          kubectl -n etudiants rollout undo deployment/web
+          kubectl -n etudiants rollout status deployment/web --timeout=120s
+          kubectl -n etudiants rollout history deployment/web
       - name: Publier le rapport smoke
         if: always()
         uses: actions/upload-artifact@v4
