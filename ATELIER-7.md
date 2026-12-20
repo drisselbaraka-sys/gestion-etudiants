@@ -70,6 +70,6 @@ Invoke-AtelierKubectl rollout status deployment/web --timeout=300s
 
 ## Versions et diagnostic
 
-Un tag Git v1.0.0 produit les tags GHCR 1.0.0 et sha-<commit>. Pour une évolution compatible du titre, préparer v1.1.0, charger les deux images dans Minikube puis utiliser set image et rollout undo. Les tags Git déclenchent la publication, sans créer automatiquement une page Release.
+Un tag Git v1.0.0 produit les tags GHCR 1.0.0 et sha-<commit>. Pour une évolution compatible du titre, préparer v1.1.0, charger les deux images dans Minikube puis utiliser set image et rollout undo. Sur un tag de version, le job release crée la page GitHub après la réussite du smoke test.
 
 Pour diagnostiquer une mauvaise readiness, rechercher les événements Unhealthy dans describe pods. Une réponse HTTP 404 sur /actuator/inexistant maintient le pod hors service, puis rollout status atteint son délai. Restaurer /actuator/health/readiness et contrôler les endpoints. Ce comportement attendu doit être distingué du résultat d'une exécution réelle.
