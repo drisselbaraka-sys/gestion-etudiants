@@ -21,6 +21,19 @@ public class UiSteps {
     private int port;
 
     private WebDriver driver;
+    private String nomAjoute;
+
+    @Quand("j'ajoute depuis l'interface un étudiant avec un email unique")
+    public void ajouterEtudiantUnique() {
+        String suffixe = java.util.UUID.randomUUID().toString();
+        nomAjoute = "Smoke " + suffixe;
+        jAjouteDepuisLInterface(nomAjoute, "smoke-" + suffixe + "@univ.ma");
+    }
+
+    @Alors("l'étudiant ajouté apparaît dans la liste affichée")
+    public void verifierEtudiantAjoute() {
+        lEtudiantApparait(nomAjoute);
+    }
 
     @Before("@ui or @smoke")
     public void ouvrirLeNavigateur() {

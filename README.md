@@ -1,4 +1,6 @@
-# Gestion des étudiants — Atelier 6
+# Gestion des étudiants — Atelier 7
+
+[Déploiement Kubernetes, exercices et réponses](ATELIER-7.md)
 
 ![CI](https://github.com/drisselbaraka-sys/gestion-etudiants/actions/workflows/ci.yml/badge.svg)
 
