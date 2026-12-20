@@ -2,7 +2,7 @@ name: CI - Gestion des étudiants
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, feature/kubernetes]
     tags: ["v*"]
   pull_request:
     branches: [main, develop]
